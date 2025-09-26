@@ -1,0 +1,12 @@
+:root {
+    --primary-color: #cd0300;
+}
+
+html {
+    scrollbar-width: none;
+}
+
+body {
+    background: #f3f1f1;
+    color: #1b1b18;
+}

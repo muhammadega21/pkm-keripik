@@ -1,0 +1,18 @@
+.card {
+    background-color: #fefefe;
+    box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    border: none;
+    text-decoration: none !important;
+}
+.card-title {
+    font-size: 18px;
+    color: #c5c5c5;
+    font-weight: 500;
+}
+
+.card-subtitle {
+    font-weight: 600;
+    font-size: 32px;
+    color: #0c0d36;
+}
