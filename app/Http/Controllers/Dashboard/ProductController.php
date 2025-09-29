@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Dashboard;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
 use App\Models\Product;
 use App\Models\Category;
@@ -34,7 +35,7 @@ class ProductController extends Controller
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('image', function ($row) {
-                    $mainImage = $row->images->where('is_main', 1)->first();
+                    $mainImage = $row->images->first();
                     $url = $mainImage ? asset('storage/' . $mainImage->path) : asset('images/no-image.png');
                     return '<img src="' . $url . '" width="50" class="img-thumbnail">';
                 })
@@ -138,7 +139,6 @@ class ProductController extends Controller
                     $path = $image->store('products', 'public');
                     $product->images()->create([
                         'path' => $path,
-                        'is_main' => $index === 0 ? true : false
                     ]);
                 }
             }
@@ -271,7 +271,6 @@ class ProductController extends Controller
                 $path = $photo->store('products', 'public');
                 $product->images()->create([
                     'path' => $path,
-                    'is_main' => $product->images->isEmpty() && $index === 0 ? true : false
                 ]);
             }
         }

@@ -15,15 +15,26 @@ return new class extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->foreignIdFor(User::class)->nullable()->constrained()->cascadeOnDelete();
+            $table->string('customer_name');
+            $table->string('customer_phone');
             $table->string('code');
             $table->decimal('total_price', 12, 2);
-            $table->string('status')->default('pending'); // pending, sukses, batal
+            $table->string('status')->default('pending'); // pending, paid, shipped, delivered, completed, cancelled, expired
             $table->enum('order_type', ['online', 'ditempat'])->default('ditempat');
-            $table->string('payment_method')->nullable(); // midtrans / cod
+            $table->string('payment_method')->nullable(); // midtrans, cod, bank_transfer, qris, dll
             $table->string('shipping_address')->nullable();
             $table->string('payment_proof')->nullable(); // bukti pembayaran
             $table->timestamps();
         });
+
+        /**
+         * Status :
+         * pending → pesanan dibuat, tapi belum dibayar (kalau pakai Midtrans).
+         * shipped → pesanan sedang dikirim.
+         * completed → pesanan selesai.
+         * cancelled → pesanan dibatalkan.
+         * expired → pesanan sudah kadaluarsa.
+         */
     }
 
     /**

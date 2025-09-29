@@ -1,15 +1,14 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Dashboard\HomeController;
-use App\Http\Controllers\OrderController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\ReportController;
+use App\Http\Controllers\Dashboard\CategoryController;
+use App\Http\Controllers\Dashboard\HomeController as DashboardHomeController;
+use App\Http\Controllers\Dashboard\OrderController;
+use App\Http\Controllers\Dashboard\ProductController;
+use App\Http\Controllers\Dashboard\ReportController;
+use App\Http\Controllers\Frontend\CheckoutController;
+use App\Http\Controllers\Frontend\HomeController as FrontendHomeController;
 use Illuminate\Support\Facades\Route;
-
-Route::get('/', function () {
-    return view('welcome');
-});
 
 // Auth
 Route::controller(AuthController::class)->group(function () {
@@ -22,14 +21,33 @@ Route::controller(AuthController::class)->group(function () {
     Route::get('/auth/google/callback', 'handleGoogleCallback')->name('google.callback');
 });
 
+// Frontend
+Route::get('/', [FrontendHomeController::class, 'index'])->name('home');
+Route::get('/products', [FrontendHomeController::class, 'products'])->name('products');
+Route::get('/products/{slug}', [FrontendHomeController::class, 'productDetail'])->name('product.detail');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/checkout', [CheckoutController::class, 'checkout'])->name('checkout');
+    Route::post('/midtrans/callback', [CheckoutController::class, 'midtransCallback']);
+    Route::get('/cart', [FrontendHomeController::class, 'cart'])->name('cart.index');
+    Route::post('/cart/{id}', [FrontendHomeController::class, 'addToCart'])->name('cart.add');
+    Route::delete('/cart/{id}', [FrontendHomeController::class, 'destroyCart'])->name('cart.destroy');
+    Route::put('/cart/{id}/minus', [FrontendHomeController::class, 'updateCartMinus'])->name('cart.minus');
+    Route::put('/cart/{id}/plus', [FrontendHomeController::class, 'updateCartPlus'])->name('cart.plus');
+    Route::get('/order', [FrontendHomeController::class, 'order'])->name('fe_order.index');
+    Route::get('/order/success/{code}', [CheckoutController::class, 'success'])->name('order.success');
+});
+
+
+
 // Dashboard
 Route::middleware(['auth'])->group(function () {
     Route::prefix('dashboard')->group(function () {
         // Home
-        Route::get('/',  [HomeController::class, 'index'])->name('dashboard');
+        Route::get('/',  [DashboardHomeController::class, 'index'])->name('dashboard');
 
         // Category
-        Route::controller(\App\Http\Controllers\CategoryController::class)->group(function () {
+        Route::controller(CategoryController::class)->group(function () {
             Route::get('/categories', 'index')->name('category.index');
             Route::get('/categories/create', 'create')->name('category.create');
             Route::post('/categories', 'store')->name('category.store');
@@ -70,6 +88,3 @@ Route::middleware(['auth'])->group(function () {
         });
     });
 });
-
-// Frontend Product Detail
-Route::get('/products/product-detail/{slug}', [ProductController::class, 'show'])->name('product.detail');

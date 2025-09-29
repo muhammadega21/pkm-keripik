@@ -17,6 +17,10 @@ return new class extends Migration
             $table->string('name');
             $table->string('slug')->unique();
             $table->integer('stock')->default(0);
+            $table->string('weight')->nullable(); // berat dalam satuan gram
+            $table->string('ingredients')->nullable(); // bahan utama
+            $table->string('taste')->nullable(); // rasa
+            $table->string('product_origin')->nullable(); // asal produk
             $table->text('description')->nullable();
             $table->string('qr_code')->nullable();
             $table->string('sku')->unique(); // secret key barcode

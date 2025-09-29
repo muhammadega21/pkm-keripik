@@ -16,7 +16,6 @@ return new class extends Migration
             $table->id();
             $table->foreignIdFor(Product::class)->constrained()->cascadeOnDelete();
             $table->string('path'); // path gambar
-            $table->boolean('is_main')->default(false);
             $table->timestamps();
         });
     }

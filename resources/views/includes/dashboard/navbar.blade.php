@@ -19,19 +19,6 @@
                     </form>
                 </div>
             </div>
-            <div class="nav-cart">
-                <a href="#" class="nav-link d-inline-block mt-2">
-                    @php
-                        $cart = \App\Models\Cart::where('user_id', Auth::id())->first()?->items->count() ?? 0;
-                    @endphp
-                    @if ($cart > 0)
-                        <img src="{{ asset('images/icon-cart-filled.svg') }}">
-                        <div class="cart-badge">{{ $cart }}</div>
-                    @else
-                        <img src="{{ asset('images/icon-cart-empty.svg') }}">
-                    @endif
-                </a>
-            </div>
         </div>
     </div>
 </nav>

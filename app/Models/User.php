@@ -23,13 +23,13 @@ class User extends Authenticatable
         'password',
         'google_id',
         'role',
-        'address',
         'province_id',
         'regency_id',
         'district_id',
         'village_id',
+        'detail_address',
+        'notes',
         'zip_code',
-        'country',
         'phone_number',
         'google_id',
     ];
@@ -65,5 +65,25 @@ class User extends Authenticatable
     public function orders()
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function province()
+    {
+        return $this->belongsTo(Province::class);
+    }
+
+    public function regency()
+    {
+        return $this->belongsTo(Regency::class);
+    }
+
+    public function district()
+    {
+        return $this->belongsTo(District::class);
+    }
+
+    public function village()
+    {
+        return $this->belongsTo(Village::class);
     }
 }

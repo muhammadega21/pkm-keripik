@@ -31,7 +31,9 @@
                                         <div class="row mb-3">
                                             <div class="col-md-6">
                                                 <p><strong>Kode Pesanan:</strong> <span id="detailCode"></span></p>
-                                                <p><strong>Customer:</strong> <span id="detailCustomer"></span></p>
+                                                <p><strong>Customer:</strong> <span id="detailName"></span></p>
+                                                <p><strong>No Telp:</strong> <span id="detailPhone"></span></p>
+                                                <p><strong>Alamat:</strong> <span id="detailAddress"></span></p>
                                                 <p><strong>Status:</strong> <span id="detailStatus"></span></p>
                                                 <p><strong>Tipe Pesanan:</strong> <span id="detailOrderType"></span></p>
                                                 <p><strong>Total:</strong> Rp <span id="detailTotal"></span></p>
@@ -222,7 +224,9 @@
                             });
 
                             $('#detailTotal').text(res.total_price);
-                            $('#detailCustomer').text(res.customer);
+                            $('#detailName').text(res.customer_name);
+                            $('#detailPhone').text(res.customer_phone);
+                            $('#detailAddress').text(res.customer_address);
                             $('#detailStatus').html(res.status);
                             $('#detailOrderType').html(res.order_type);
                             $('#detailCode').text(res.code);

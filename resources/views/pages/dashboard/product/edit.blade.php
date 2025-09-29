@@ -1,13 +1,18 @@
 <x-dashboard-layout :title="$title">
     @push('styles')
         <link rel="stylesheet" href="{{ asset('/css/dashboard/product.css') }}">
+        <style>
+            label.required::after {
+                content: " *";
+                color: red;
+            }
+        </style>
     @endpush
+
     <div class="row mb-3">
         <div class="col-12">
             @if (session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
+                <div class="alert alert-success">{{ session('success') }}</div>
             @endif
             @if ($errors->any())
                 <div class="alert alert-danger">
@@ -18,79 +23,121 @@
                     </ul>
                 </div>
             @endif
+
             <form action="{{ route('product.update', $product->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
-                <div id="product-wrapper">
-                    <div class="card mb-3 product-item">
-                        <div class="card-body">
-                            <div class="mb-3">
-                                <label>Nama Produk</label>
-                                <input type="text" name="product[0][name]"
-                                    value="{{ old('product.name', $product->name) }}"
-                                    class="form-control {{ $errors->has('product.name') ? 'is-invalid' : '' }}">
-                                @error('product.name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
 
-                            <div class="mb-3">
-                                <label>Deskripsi</label>
-                                <textarea name="product[0][description]" id="description"
-                                    class="form-control {{ $errors->has('product.description') ? 'is-invalid' : '' }}">{{ old('product.description', $product->description) }}</textarea>
-                                @error('product.description')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
+                <div class="card mb-3 product-item">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="required">Nama Produk</label>
+                            <input type="text" name="product[0][name]"
+                                value="{{ old('product.0.name', $product->name) }}"
+                                class="form-control {{ $errors->has('product.0.name') ? 'is-invalid' : '' }}" required>
+                            @error('product.0.name')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-                            <div class="mb-3">
-                                <label>Harga</label>
+                        <div class="mb-3">
+                            <label class="required">Deskripsi</label>
+                            <textarea name="product[0][description]" id="description"
+                                class="form-control {{ $errors->has('product.0.description') ? 'is-invalid' : '' }}" required>{{ old('product.0.description', $product->description) }}</textarea>
+                            @error('product.0.description')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="required">Harga</label>
                                 <input type="number" name="product[0][price]"
-                                    value="{{ old('product.price', $product->price) }}"
-                                    class="form-control {{ $errors->has('product.price') ? 'is-invalid' : '' }}">
-                                @error('product.price')
+                                    value="{{ old('product.0.price', $product->price) }}"
+                                    class="form-control {{ $errors->has('product.0.price') ? 'is-invalid' : '' }}"
+                                    required>
+                                @error('product.0.price')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-
-                            <div class="mb-3">
-                                <label>Stok</label>
+                            <div class="col-md-4 mb-3">
+                                <label class="required">Stok</label>
                                 <input type="number" name="product[0][stock]"
-                                    value="{{ old('product.stock', $product->stock) }}"
-                                    class="form-control {{ $errors->has('product.stock') ? 'is-invalid' : '' }}">
-                                @error('product.stock')
+                                    value="{{ old('product.0.stock', $product->stock) }}"
+                                    class="form-control {{ $errors->has('product.0.stock') ? 'is-invalid' : '' }}"
+                                    required>
+                                @error('product.0.stock')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-
-                            <div class="mb-3">
-                                <label>Kategori</label>
-                                <select name="product[0][category_id]"
-                                    class="form-control {{ $errors->has('product.category_id') ? 'is-invalid' : '' }}">
-                                    <option value="">-- Pilih Kategori --</option>
-                                    @foreach ($categories as $category)
-                                        <option value="{{ $category->id }}"
-                                            {{ old('product.category_id', $product->category_id) == $category->id ? 'selected' : '' }}>
-                                            {{ $category->name }}</option>
-                                    @endforeach
-                                </select>
-                                @error('product.category_id')
+                            <div class="col-md-4 mb-3">
+                                <label>Berat (gram)</label>
+                                <input type="number" name="product[0][weight]"
+                                    value="{{ old('product.0.weight', $product->weight) }}"
+                                    class="form-control {{ $errors->has('product.0.weight') ? 'is-invalid' : '' }}">
+                                @error('product.0.weight')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-                            </div>
-                            <div class="d-flex justify-content-end">
-
-                                <button type="submit" class="btn btn-primary">Update</button>
                             </div>
                         </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label>Bahan</label>
+                                <input type="text" name="product[0][ingredients]"
+                                    value="{{ old('product.0.ingredients', $product->ingredients) }}"
+                                    class="form-control {{ $errors->has('product.0.ingredients') ? 'is-invalid' : '' }}">
+                                @error('product.0.ingredients')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>Rasa</label>
+                                <input type="text" name="product[0][taste]"
+                                    value="{{ old('product.0.taste', $product->taste) }}"
+                                    class="form-control {{ $errors->has('product.0.taste') ? 'is-invalid' : '' }}">
+                                @error('product.0.taste')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>Asal Produk</label>
+                                <input type="text" name="product[0][origin]"
+                                    value="{{ old('product.0.origin', $product->origin) }}"
+                                    class="form-control {{ $errors->has('product.0.origin') ? 'is-invalid' : '' }}">
+                                @error('product.0.origin')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="required">Kategori</label>
+                            <select name="product[0][category_id]"
+                                class="form-control {{ $errors->has('product.0.category_id') ? 'is-invalid' : '' }}"
+                                required>
+                                <option value="">-- Pilih Kategori --</option>
+                                @foreach ($categories as $category)
+                                    <option value="{{ $category->id }}"
+                                        {{ old('product.0.category_id', $product->category_id) == $category->id ? 'selected' : '' }}>
+                                        {{ $category->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('product.0.category_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">Update</button>
+                        </div>
                     </div>
-
                 </div>
-
             </form>
         </div>
     </div>
 
+    {{-- Bagian gambar --}}
     <div class="row mb-3">
         <div class="col-12">
             <div class="card">
@@ -114,6 +161,7 @@
                         @empty
                             <p class="text-center">Tidak ada gambar</p>
                         @endforelse
+
                         <div class="col-12 mt-3">
                             <form action="{{ route('product.imagesUpload', $product->id) }}" method="POST"
                                 enctype="multipart/form-data" id="uploadForm">
@@ -134,7 +182,7 @@
         <script src="{{ url('https://cdn.ckeditor.com/4.22.1/standard/ckeditor.js') }}"></script>
         <script>
             CKEDITOR.replace('description', {
-                versionCheck: false,
+                versionCheck: false
             });
 
             function triggerFileInput() {

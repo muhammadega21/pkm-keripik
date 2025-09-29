@@ -15,11 +15,9 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            'Snack Tradisional',
-            'Minuman',
-            'Makanan Ringan',
-            'Keripik',
-            'Olahan Pisang',
+            'Tawar',
+            'Manis',
+            'Pedas Balado'
         ];
 
         foreach ($categories as $name) {

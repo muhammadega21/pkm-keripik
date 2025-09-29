@@ -23,13 +23,13 @@ return new class extends Migration
             $table->string('google_id')->nullable();
             $table->enum('role', ['user', 'admin'])->default('user');
 
-            $table->string('address')->nullable();
             $table->integer('province_id')->nullable();
             $table->integer('regency_id')->nullable();
             $table->integer('district_id')->nullable();
             $table->integer('village_id')->nullable();
+            $table->string('detail_address')->nullable();
+            $table->string('notes')->nullable();
             $table->string('zip_code', 10)->nullable();
-            $table->string('country')->default('Indonesia');
             $table->string('phone_number')->nullable();
 
 

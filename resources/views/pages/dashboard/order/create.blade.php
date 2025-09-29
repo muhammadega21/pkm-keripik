@@ -70,15 +70,46 @@
                                 </tr>
                             </thead>
                             <tbody></tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="4" class="text-end">Total</th>
+                                    <th id="grandTotal">0</th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
                         </table>
+
+                        {{-- Input Customer --}}
+                        <div class="mb-3">
+                            <label for="customer_name">Customer</label>
+                            <input type="text" name="customer_name" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="shipping_address">Alamat</label>
+                            <textarea name="shipping_address" class="form-control"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="customer_phone">Telepon</label>
+                            <input type="text" name="customer_phone" class="form-control">
+                        </div>
 
                         {{-- Pembayaran --}}
                         <div class="mb-3">
                             <label for="payment_method">Metode Pembayaran</label>
-                            <select name="payment_method" class="form-control" required>
+                            <select name="payment_method" class="form-control">
+                                <option value="">-- Pilih Metode Pembayaran --</option>
                                 <option value="cash">Cash</option>
                                 <option value="transfer">Transfer Bank</option>
-                                <option value="dana">Dana</option>
+                                <option value="qris">Qris</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="status">Status</label>
+                            <select name="status" class="form-control" required>
+                                <option value="pending" selected>Pending</option>
+                                <option value="completed">Sukses</option>
+                                <option value="cancelled">Cancelled</option>
                             </select>
                         </div>
 
@@ -202,22 +233,45 @@
                     let row = document.createElement("tr");
                     row.id = `row-${product.id}`;
                     row.innerHTML = `
-                        <td>${product.name}</td>
-                        <td>${product.sku}</td>
-                        <td><input type="number" name="products[${product.id}][qty]" value="1" min="1" class="form-control qty" onchange="updateSubtotal(this.closest('tr'), ${product.price})"></td>
-                        <td>${product.price}</td>
-                        <td class="subtotal">${product.price}</td>
-                        <td><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('tr').remove()">Hapus</button></td>
-                        <input type="hidden" name="products[${product.id}][id]" value="${product.id}">
-                        <input type="hidden" name="products[${product.id}][price]" value="${product.price}">
-                    `;
+            <td>${product.name}</td>
+            <td>${product.sku}</td>
+            <td>
+                <input type="number" name="products[${product.id}][qty]" 
+                    value="1" min="1" 
+                    class="form-control qty" 
+                    onchange="updateSubtotal(this.closest('tr'), ${product.price})">
+            </td>
+            <td>${product.price}</td>
+            <td class="subtotal">${product.price}</td>
+            <td>
+                <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(${product.id})">Hapus</button>
+            </td>
+            <input type="hidden" name="products[${product.id}][id]" value="${product.id}">
+            <input type="hidden" name="products[${product.id}][price]" value="${product.price}">
+        `;
                     tbody.appendChild(row);
                 }
+
+                updateTotal();
             }
 
             function updateSubtotal(row, price) {
                 let qty = row.querySelector(".qty").value;
                 row.querySelector(".subtotal").innerText = (qty * price).toFixed(2);
+                updateTotal();
+            }
+
+            function updateTotal() {
+                let total = 0;
+                document.querySelectorAll("#cartTable .subtotal").forEach(cell => {
+                    total += parseFloat(cell.innerText) || 0;
+                });
+                document.getElementById("grandTotal").innerText = total.toFixed(2);
+            }
+
+            function removeRow(productId) {
+                document.getElementById(`row-${productId}`).remove();
+                updateTotal();
             }
         </script>
     @endpush

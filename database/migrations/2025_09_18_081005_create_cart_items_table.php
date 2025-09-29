@@ -17,7 +17,7 @@ return new class extends Migration
             $table->id();
             $table->foreignIdFor(Cart::class)->constrained()->cascadeOnDelete();
             $table->foreignIdFor(Product::class)->constrained()->cascadeOnDelete();
-            $table->integer('quantity');
+            $table->integer('quantity')->default(1);
             $table->decimal('price', 12, 2);
             $table->timestamps();
         });

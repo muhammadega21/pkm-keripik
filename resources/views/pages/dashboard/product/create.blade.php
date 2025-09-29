@@ -42,7 +42,8 @@
                                     <label>Nama Produk</label>
                                     <input type="text" name="product[{{ $i }}][name]"
                                         value="{{ old("product.$i.name") }}"
-                                        class="form-control {{ $errors->has("product.$i.name") ? 'is-invalid' : '' }}">
+                                        class="form-control {{ $errors->has("product.$i.name") ? 'is-invalid' : '' }}"
+                                        placeholder="Kripik Balado" required>
                                     @error("product.$i.name")
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -57,28 +58,75 @@
                                     @enderror
                                 </div>
 
-                                <div class="mb-3">
-                                    <label>Harga</label>
-                                    <input type="number" name="product[{{ $i }}][price]"
-                                        value="{{ old("product.$i.price") }}"
-                                        class="form-control {{ $errors->has("product.$i.price") ? 'is-invalid' : '' }}">
-                                    @error("product.$i.price")
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label>Harga</label>
+                                        <input type="number" name="product[{{ $i }}][price]"
+                                            value="{{ old("product.$i.price") }}"
+                                            class="form-control {{ $errors->has("product.$i.price") ? 'is-invalid' : '' }}"
+                                            placeholder="Rp" required>
+                                        @error("product.$i.price")
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label>Stok</label>
+                                        <input type="number" name="product[{{ $i }}][stock]"
+                                            value="{{ old("product.$i.stock") }}"
+                                            class="form-control {{ $errors->has("product.$i.stock") ? 'is-invalid' : '' }}"
+                                            placeholder="pcs" required>
+                                        @error("product.$i.stock")
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label>Berat (gram)</label>
+                                        <input type="number" name="product[{{ $i }}][weight]"
+                                            value="{{ old("product.$i.weight") }}"
+                                            class="form-control {{ $errors->has("product.$i.weight") ? 'is-invalid' : '' }}"
+                                            placeholder="gram">
+                                        @error("product.$i.weight")
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
-                                <div class="mb-3">
-                                    <label>Stok</label>
-                                    <input type="number" name="product[{{ $i }}][stock]"
-                                        value="{{ old("product.$i.stock") }}"
-                                        class="form-control {{ $errors->has("product.$i.stock") ? 'is-invalid' : '' }}">
-                                    @error("product.$i.stock")
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label>Bahan</label>
+                                        <input type="text" name="product[{{ $i }}][ingredients]"
+                                            value="{{ old("product.$i.ingredients") }}"
+                                            class="form-control {{ $errors->has("product.$i.ingredients") ? 'is-invalid' : '' }}"
+                                            placeholder="Singkong, cabai merah, ...">
+                                        @error("product.$i.ingredients")
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label>Rasa</label>
+                                        <input type="text" name="product[{{ $i }}][taste]"
+                                            value="{{ old("product.$i.taste") }}"
+                                            class="form-control {{ $errors->has("product.$i.taste") ? 'is-invalid' : '' }}"
+                                            placeholder="Pedas Manis Balado">
+                                        @error("product.$i.taste")
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label>Asal Produk</label>
+                                        <input type="text" name="product[{{ $i }}][origin]"
+                                            value="{{ old("product.$i.origin") }}"
+                                            class="form-control {{ $errors->has("product.$i.origin") ? 'is-invalid' : '' }}"
+                                            placeholder="Padang, Sumatera Barat">
+                                        @error("product.$i.origin")
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
                                 <div class="mb-3">
                                     <label>Kategori</label>
                                     <select name="product[{{ $i }}][category_id]"
-                                        class="form-control {{ $errors->has("product.$i.category_id") ? 'is-invalid' : '' }}">
+                                        class="form-control {{ $errors->has("product.$i.category_id") ? 'is-invalid' : '' }}"
+                                        required>
                                         <option value="">-- Pilih Kategori --</option>
                                         @foreach ($categories as $category)
                                             <option value="{{ $category->id }}"
@@ -94,7 +142,7 @@
                                     <label>Gambar Produk</label>
                                     <input type="file" name="product[{{ $i }}][images][]"
                                         class="form-control product-images {{ $errors->has("product.$i.images") || $errors->has("product.$i.images.*") ? 'is-invalid' : '' }}"
-                                        multiple accept="image/*">
+                                        multiple accept="image/*" required>
                                     @error("product.$i.images")
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -150,23 +198,43 @@
                         </div>
                         <div class="mb-3">
                             <label>Nama Produk</label>
-                            <input type="text" name="product[${productIndex}][name]" class="form-control">
+                            <input type="text" name="product[${productIndex}][name]" class="form-control" placeholder="Kripik Balado" required>
                         </div>
                         <div class="mb-3">
                             <label>Deskripsi</label>
                             <textarea name="product[${productIndex}][description]" id="description-${productIndex}" class="form-control"></textarea>
                         </div>
-                        <div class="mb-3">
-                            <label>Harga</label>
-                            <input type="number" name="product[${productIndex}][price]" class="form-control">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label>Harga</label>
+                                <input type="text" name="product[${productIndex}][price]" class="form-control" placeholder="Rp" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>Stok</label>
+                                <input type="number" name="product[${productIndex}][stock]" class="form-control" placeholder="pcs" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>Berat (gram)</label>
+                                <input type="number" name="product[${productIndex}][weight]" class="form-control" placeholder="gram">
+                            </div>
                         </div>
-                        <div class="mb-3">
-                            <label>Stok</label>
-                            <input type="number" name="product[${productIndex}][stock]" class="form-control">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label>Bahan</label>
+                                <input type="text" name="product[${productIndex}][material]" class="form-control" placeholder="Singkong, cabai merah, ...">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>Rasa</label>
+                                <input type="text" name="product[${productIndex}][flavor]" class="form-control" placeholder="Manis, asam, ...">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>Asal Produk</label>
+                                <input type="text" name="product[${productIndex}][origin]" class="form-control" placeholder="Padang, Sumatera Barat">
+                            </div>
                         </div>
                         <div class="mb-3">
                             <label>Kategori</label>
-                            <select name="product[${productIndex}][category_id]" class="form-control">
+                            <select name="product[${productIndex}][category_id]" class="form-control" required>
                                 <option value="">-- Pilih Kategori --</option>
                                 @foreach ($categories as $category)
                                     <option value="{{ $category->id }}">{{ $category->name }}</option>
@@ -175,7 +243,7 @@
                         </div>
                         <div class="mb-3">
                             <label>Gambar Produk</label>
-                            <input type="file" name="product[${productIndex}][images][]" class="form-control product-images" multiple accept="image/*">
+                            <input type="file" name="product[${productIndex}][images][]" class="form-control product-images" multiple accept="image/*" required>
                             <div class="preview-images mt-2 row"></div>
                         </div>
                     </div>

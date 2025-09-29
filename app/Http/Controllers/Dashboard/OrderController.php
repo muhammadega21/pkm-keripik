@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Dashboard;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\OrderRequest;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -42,13 +43,20 @@ class OrderController extends Controller
                     return "<span class='{$badgeClass}'>" . ucfirst($row->order_type) . "</span>";
                 })
                 ->addColumn('status', function ($row) {
-                    $badgeClass = match ($row->status) {
-                        'pending' => 'badge bg-warning',
-                        'sukses' => 'badge bg-success',
-                        'batal' => 'badge bg-danger',
-                        default => 'badge bg-secondary',
-                    };
-                    return "<span class='{$badgeClass}'>" . ucfirst($row->status) . "</span>";
+                    $status = $row->status;
+                    if ($status == 'pending') {
+                        return "<span class='badge bg-warning'>Pending</span>";
+                    } elseif ($status == 'completed') {
+                        return "<span class='badge bg-success'>Sukses</span>";
+                    } elseif ($status == 'cancelled') {
+                        return "<span class='badge bg-danger'>Batal</span>";
+                    } elseif ($status == 'shipped') {
+                        return "<span class='badge bg-info'>Dikirim</span>";
+                    } elseif ($status == 'expired') {
+                        return "<span class='badge bg-danger'>Kadaluarsa</span>";
+                    } else {
+                        return "<span class='badge bg-secondary'>Pending</span>";
+                    }
                 })
                 ->addColumn('action', function ($row) {
                     return '
@@ -103,9 +111,12 @@ class OrderController extends Controller
 
             $order = Order::create([
                 'user_id' => null,
+                'customer_name' => $request->customer_name,
+                'customer_phone' => $request->customer_phone,
+                'shipping_address' => $request->shipping_address,
                 'code' => 'ORD-' . strtoupper(uniqid()),
                 'total_price' => $totalPrice,
-                'status' => 'sukses',
+                'status' => $request->status,
                 'order_type' => 'ditempat',
                 'payment_method' => $request->payment_method,
             ]);
@@ -179,6 +190,10 @@ class OrderController extends Controller
             $order->update([
                 'payment_method' => $request->payment_method,
                 'total_price' => $totalPrice,
+                'customer_name' => $request->customer_name,
+                'customer_phone' => $request->customer_phone,
+                'shipping_address' => $request->shipping_address,
+                'status' => $request->status,
             ]);
 
             // Upload bukti pembayaran baru
@@ -213,12 +228,16 @@ class OrderController extends Controller
         return response()->json([
             'items' => $items,
             'total_price' => number_format($order->total_price, 2, ',', '.'),
-            'customer' => $order->user->name ?? 'N/A',
+            'customer_name' => $order->user->name ?? ($order->customer_name ?? 'N/A'),
+            'customer_phone' => $order->user->phone ?? ($order->customer_phone ?? 'N/A'),
+            'customer_address' => $order->shipping_address,
             'code' => $order->code,
             'status' => match ($order->status) {
                 'pending' => '<span class="badge bg-warning">Pending</span>',
-                'sukses' => '<span class="badge bg-success">Sukses</span>',
-                'batal' => '<span class="badge bg-danger">Batal</span>',
+                'completed' => '<span class="badge bg-success">Sukses</span>',
+                'shipped' => '<span class="badge bg-info">Dikirim</span>',
+                'cancelled' => '<span class="badge bg-danger">Dibatalkan</span>',
+                'expired' => '<span class="badge bg-danger">Kadaluarsa</span>',
                 default => '<span class="badge bg-secondary">N/A</span>',
             },
             'order_type' => match ($order->order_type) {

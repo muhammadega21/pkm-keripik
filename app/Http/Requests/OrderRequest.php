@@ -22,23 +22,23 @@ class OrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'payment_method' => 'required|in:cash,transfer,dana',
             'payment_proof' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
             'products' => 'required|array|min:1',
             'products.*.id' => 'required|exists:products,id',
             'products.*.qty' => 'required|integer|min:1',
+            'customer_name' => 'required|string',
         ];
     }
 
     public function messages()
     {
         return [
-            'payment_method.required' => 'Metode pembayaran wajib diisi',
             'products.required' => 'Minimal satu produk harus ditambahkan',
             'products.*.id.exists' => 'Produk tidak valid',
             'products.*.qty.min' => 'Jumlah produk minimal 1',
             'payment_proof.mimes' => 'Bukti pembayaran harus berupa jpg, jpeg, png, atau pdf',
             'payment_proof.max' => 'Ukuran file maksimal 2MB',
+            'customer_name.required' => 'Nama pelanggan wajib diisi',
         ];
     }
 }

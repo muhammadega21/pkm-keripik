@@ -81,8 +81,10 @@ class AuthController extends Controller
             ])->onlyInput('email');
         }
 
-        return redirect()->route('dashboard')
-            ->with('success', 'Login berhasil, selamat datang kembali!');
+        if (Auth::user()->role == 'admin') {
+            return redirect()->route('dashboard');
+        }
+        return redirect()->route('home');
     }
 
     public function redirectToGoogle()
@@ -121,7 +123,6 @@ class AuthController extends Controller
     public function logout()
     {
         Auth::logout();
-        return redirect()->route('login')
-            ->with('success', 'Anda berhasil logout.');
+        return redirect()->route('home');
     }
 }
