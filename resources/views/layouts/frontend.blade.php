@@ -14,7 +14,7 @@
 </head>
 
 <body>
-    <div class="container">
+    <div class="main">
         @include('includes.frontend.navbar')
         <main class="w-full">
             @include('includes.frontend.bottom-nav')

@@ -163,7 +163,7 @@
 
 
                 <!-- Ringkasan Belanja -->
-                <div class="bg-white rounded-lg shadow-md p-4">
+                <div class="bg-white rounded-lg shadow-[0_0_10px_0_rgba(0,0,0,0.1)] sticky bottom-0 z-[100] p-4">
                     <div class="flex justify-between items-center mb-3">
                         <span class="font-medium">Total ({{ $totalItem }}
                             produk)</span>

@@ -73,3 +73,9 @@
 .product-card .btn-detail:hover {
     background-color: #c40200;
 }
+
+@media (min-width: 640px) {
+    .product-list {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+}
