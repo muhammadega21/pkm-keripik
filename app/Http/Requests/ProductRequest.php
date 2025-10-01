@@ -29,7 +29,7 @@ class ProductRequest extends FormRequest
             'product.*.stock' => 'required|integer|min:0',
             'product.*.category_id' => 'nullable|exists:categories,id',
             'product.*.images' => 'nullable|array',
-            'product.*.images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'product.*.images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:5120',
         ];
     }
 
@@ -51,7 +51,7 @@ class ProductRequest extends FormRequest
             'product.*.images.array' => 'Gambar produk harus berupa array.',
             'product.*.images.*.image' => 'Setiap file harus berupa gambar.',
             'product.*.images.*.mimes' => 'Gambar harus berformat jpeg, png, jpg, gif, atau svg.',
-            'product.*.images.*.max' => 'Ukuran gambar maksimal 2MB.',
+            'product.*.images.*.max' => 'Ukuran gambar maksimal 5MB.',
         ];
     }
 }

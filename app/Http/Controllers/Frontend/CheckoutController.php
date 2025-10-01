@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CartItem;
 use App\Models\OrderItem;
 use Illuminate\Support\Facades\Auth;
+use Midtrans\Notification;
 
 class CheckoutController extends Controller
 {
@@ -27,6 +28,16 @@ class CheckoutController extends Controller
         foreach ($cart->items as $item) {
             $total += $item->product->price * $item->quantity;
         }
+
+        // $request->validate([
+        //     'name'     => 'required',
+        //     'phone'    => 'required',
+        //     'address'  => 'required',
+        // ], [
+        //     'name.required'     => 'Nama penerima wajib diisi.',
+        //     'phone.required'    => 'Nomor telepon wajib diisi.',
+        //     'address.required'  => 'Alamat wajib diisi.',
+        // ]);
 
         $order = Order::create([
             'user_id'          => $user->id,
@@ -46,8 +57,11 @@ class CheckoutController extends Controller
                 'quantity'   => $item->quantity,
                 'price'      => $item->product->price,
             ]);
+
+            $item->product->decrement('stock', $item->quantity);
         }
 
+        $cart->items()->delete();
         $cart->delete();
 
         $snap = $midtrans->createTransaction($order);
@@ -57,7 +71,7 @@ class CheckoutController extends Controller
 
     public function midtransCallback(Request $request)
     {
-        $notif = $request->all();
+        $notif = new Notification();
 
         $order = Order::where('code', $notif['order_id'])->first();
 
@@ -79,6 +93,9 @@ class CheckoutController extends Controller
         $message = "Halo Admin, saya sudah melakukan pembayaran dengan detail berikut:\n";
         $message .= "- ID Order : {$order->code}\n";
         $message .= "- Nama : {$order->customer_name}\n";
+        foreach ($order->items as $item) {
+            $message .= "- Produk : {$item->product->name} x {$item->quantity}\n";
+        }
         $message .= "- Total : Rp " . number_format($order->total_price, 0, ',', '.') . "\n";
         $message .= "- Status : " . ucfirst($order->status) . "\n\n";
         $message .= "Mohon konfirmasi lebih lanjut. Terima kasih.";

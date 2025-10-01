@@ -28,6 +28,9 @@
                         <li><a href="{{ route('login') }}">Login</a></li>
                     @endguest
                     @auth
+                        @if (Auth::user()->role == 'admin')
+                            <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
+                        @endif
                         <li><a href="#">Profile</a></li>
                         <form action="{{ route('logout') }}" method="POST">
                             <li>

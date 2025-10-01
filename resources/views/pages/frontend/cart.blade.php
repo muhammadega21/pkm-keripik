@@ -13,8 +13,13 @@
             @foreach ($cart->items as $item)
                 <div class="bg-white rounded-lg shadow-md p-4 mb-4 cart-item">
                     <div class="flex items-center gap-3">
-                        <img src="{{ asset('storage/' . $item->product->images->first()->path) }}"
-                            alt="{{ $item->product->name }}" class="w-20 h-20 object-cover rounded-md">
+                        @if ($item->product->images->count() > 0)
+                            <img src="{{ asset('storage/' . $item->product->images->first()->path) }}"
+                                alt="{{ $item->product->name }}" class="w-20 h-20 object-cover rounded-md">
+                        @else
+                            <img src="{{ asset('images/no-image.png') }}" alt="{{ $item->product->name }}"
+                                class="w-20 h-20 object-cover rounded-md">
+                        @endif
 
                         <div class="flex-1">
                             <h2 class="font-semibold text-sm sm:text-base">

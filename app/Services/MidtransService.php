@@ -35,6 +35,9 @@ class MidtransService
             ],
             'callbacks' => [
                 'finish' => route('order.success', $order->code),
+                'unfinish' => route('home'),
+                'expired' => route('home'),
+                'error' => route('home'),
             ]
         ];
 

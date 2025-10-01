@@ -17,31 +17,47 @@ class HomeController extends Controller
         $orders = Order::whereBetween('created_at', [now()->startOfMonth()->format('Y-m-d') . ' 00:00:00', now()->endOfMonth()->format('Y-m-d') . ' 23:59:59'])->count();
         $products = Product::count();
 
-        $data = Order::with('user')->orderBy('created_at', 'DESC')->take(10)->get();
+        $data = Order::with(['user', 'product'])
+            ->latest()
+            ->take(10)
+            ->get();
         if ($request->ajax()) {
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('customer', function ($row) {
                     return $row->user->name ?? '-';
                 })
+                ->addColumn('product', function ($row) {
+                    $list = '';
+                    foreach ($row->items as $item) {
+                        $list .= $item->product->name . ' (x' . $item->quantity . ')<br>';
+                    }
+                    return $list ?: 'Tidak ada produk';
+                })
                 ->addColumn('total_price', function ($row) {
                     return 'Rp ' . number_format($row->total_price, 2, ',', '.');
                 })
                 ->addColumn('status', function ($row) {
-                    if ($row->status == 'pending') {
-                        return '<span class="badge bg-warning">Pending</span>';
-                    } elseif ($row->status == 'paid') {
-                        return '<span class="badge bg-success">Selesai</span>';
+                    $status = $row->status;
+                    if ($status == 'pending') {
+                        return "<span class='badge bg-warning'>Pending</span>";
+                    } elseif ($status == 'completed') {
+                        return "<span class='badge bg-success'>Sukses</span>";
+                    } elseif ($status == 'cancelled') {
+                        return "<span class='badge bg-danger'>Batal</span>";
+                    } elseif ($status == 'shipped') {
+                        return "<span class='badge bg-info'>Dikirim</span>";
+                    } elseif ($status == 'expired') {
+                        return "<span class='badge bg-danger'>Kadaluarsa</span>";
                     } else {
-                        return '<span class="badge bg-secondary">' . ucfirst($row->status) . '</span>';
+                        return "<span class='badge bg-secondary'>Pending</span>";
                     }
                 })
                 ->addColumn('action', function ($row) {
-                    // $btn = '<a href="' . route('dashboard.orders.show', $row->id) . '" class="btn btn-sm btn-primary">Detail</a>';
                     $btn = '<a href="' . "#" . '" class="btn btn-sm btn-primary">Detail</a>';
                     return $btn;
                 })
-                ->rawColumns(['status', 'action', 'total_price', 'customer'])
+                ->rawColumns(['status', 'action', 'total_price', 'customer', 'product'])
                 ->make(true);
         }
 

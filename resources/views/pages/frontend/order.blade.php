@@ -36,8 +36,13 @@
                 <div class="space-y-3 border-b pb-3">
                     @foreach ($order->items->take(2) as $item)
                         <div class="flex items-center gap-3">
-                            <img src="{{ asset('storage/' . $item->product->images->first()->path) }}" alt="Kripik Balado"
-                                class="w-16 h-16 object-cover rounded-md">
+                            @if ($item->product->images->count() > 0)
+                                <img src="{{ asset('storage/' . $item->product->images->first()->path) }}"
+                                    alt="{{ $item->product->name }}" class="w-16 h-16 object-cover rounded-md">
+                            @else
+                                <img src="{{ asset('images/no-image.png') }}" alt="{{ $item->product->name }}"
+                                    class="w-16 h-16 object-cover rounded-md">
+                            @endif
                             <div class="flex-1">
                                 <h2 class="font-medium text-sm">{{ $item->product->name }}</h2>
                                 <p class="text-xs text-gray-500">Qty: {{ $item->quantity }}</p>

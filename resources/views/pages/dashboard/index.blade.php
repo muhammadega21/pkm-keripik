@@ -29,7 +29,7 @@
             </div>
         </div>
     </div>
-    <div class="row mt-3">
+    <div class="row my-3">
         <div class="col-12">
             <h5 class="mb-4">Pesanan Terbaru</h5>
             <div class="card">
@@ -40,6 +40,7 @@
                                 <tr>
                                     <th>No</th>
                                     <th>Customer</th>
+                                    <th>Produk</th>
                                     <th>Total Harga</th>
                                     <th>Tipe Pesanan</th>
                                     <th>Metode Pembayaran</th>
@@ -80,6 +81,11 @@
                         {
                             data: 'customer',
                             name: 'customer'
+                        },
+                        {
+                            data: 'product',
+                            name: 'product',
+                            orderable: false,
                         },
                         {
                             data: 'total_price',

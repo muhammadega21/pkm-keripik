@@ -30,7 +30,12 @@
             @forelse ($products as $product)
                 <div class="product-card">
                     <div class="product-image">
-                        <img src="{{ asset('storage/' . $product->images->first()->path) }}" alt="{{ $product->name }}">
+                        @if ($product->images->count() > 0)
+                            <img src="{{ asset('storage/' . $product->images->first()->path) }}"
+                                alt="{{ $product->name }}">
+                        @else
+                            <img src="{{ asset('images/no-image.png') }}" alt="{{ $product->name }}">
+                        @endif
                     </div>
                     <div class="product-info">
                         <h3>{{ $product->name }}</h3>

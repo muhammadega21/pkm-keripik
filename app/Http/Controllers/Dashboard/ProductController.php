@@ -45,7 +45,7 @@ class ProductController extends Controller
                         return '<div class="text-center">
                                     <img src="' . $url . '" width="50" class="img-thumbnail mb-1">
                                     <br>
-                                    <a href="' . $url . '" download class="btn btn-sm btn-success mt-1">
+                                    <a href="' . $url . '" download="qrcode-' . $row->slug . '" class="btn btn-sm btn-success mt-1">
                                         Download
                                     </a>
                                 </div>';
@@ -58,7 +58,7 @@ class ProductController extends Controller
                         return '<div class="text-center">
                                     <img src="' . $url . '" width="50" class="img-thumbnail mb-1">
                                     <br>
-                                    <a href="' . $url . '" download class="btn btn-sm btn-success mt-1">
+                                    <a href="' . $url . '" download="barcode-' . $row->slug . '" class="btn btn-sm btn-success mt-1">
                                         Download
                                     </a>
                                 </div>';
@@ -96,50 +96,23 @@ class ProductController extends Controller
 
     public function store(ProductRequest $request)
     {
-        $products = $request->product;
+        foreach ($request->product as $prod) {
+            $product = Product::create([
+                'name'        => $prod['name'],
+                'slug'        => Str::slug($prod['name']),
+                'description' => $prod['description'] ?? null,
+                'price'       => $prod['price'],
+                'stock'       => $prod['stock'] ?? 0,
+                'category_id' => $prod['category_id'] ?? null,
+                'sku'         => strtoupper(substr($prod['name'], 0, 3)) . '-' . strtoupper(Str::random(5)),
+            ]);
 
-        foreach ($products as $index => $prod) {
-            $product = new Product();
-            $product->name = $prod['name'];
-            $product->slug = Str::slug($prod['name']);
-            $product->description = $prod['description'] ?? null;
-            $product->price = $prod['price'];
-            $product->stock = $prod['stock'] ?? 0;
-            $product->category_id = $prod['category_id'] ?? null;
+            $this->generateCodes($product);
 
-            // Generate SKU
-            $prefix = strtoupper(substr($prod['name'], 0, 3));
-            $product->sku = $prefix . '-' . strtoupper(Str::random(5));
-            $product->save();
-
-            $barcodeNumber = str_pad($product->id, 13, '0', STR_PAD_LEFT);
-            $product->barcode_number = $barcodeNumber;
-
-            // Generate QR Code
-            $qrPath = 'qrcodes/' . $product->id . '.svg';
-            $url = route('product.detail', $product->slug);
-            Storage::disk('public')->put(
-                $qrPath,
-                QrCode::format('svg')->size(300)->generate($url)
-            );
-
-            // Generate Barcode
-            $d = new DNS1D();
-            $barcode = $d->getBarcodeSVG($barcodeNumber, 'C128', 3, 50);
-            $barcodePath = 'barcodes/' . $product->id . '.svg';
-            Storage::disk('public')->put($barcodePath, $barcode);
-
-            $product->qr_code = $qrPath;
-            $product->barcode = $barcodePath;
-            $product->save();
-
-            // Simpan gambar produk
             if (!empty($prod['images'])) {
-                foreach ($prod['images'] as $index => $image) {
+                foreach ($prod['images'] as $image) {
                     $path = $image->store('products', 'public');
-                    $product->images()->create([
-                        'path' => $path,
-                    ]);
+                    $product->images()->create(['path' => $path]);
                 }
             }
         }
@@ -163,51 +136,20 @@ class ProductController extends Controller
     {
         $product = Product::findOrFail($id);
         $data = $request->input('product')[0];
-        $product->name = $data['name'];
-        $product->slug = Str::slug($data['name']);
-        $product->description = $data['description'] ?? null;
-        $product->price = $data['price'];
-        $product->stock = $data['stock'] ?? 0;
-        $product->category_id = $data['category_id'] ?? null;
-        $product->save();
-
-        // Simpan barcode_number = 12 digit
-        $barcode12 = str_pad($product->id, 12, '0', STR_PAD_LEFT);
-        $product->barcode_number = $barcode12;
-
-        // QR Code
-        $qrPath = 'qrcodes/' . $product->id . '.svg';
-        $url = route('product.detail', $product->slug);
-
-        if (Storage::disk('public')->exists($qrPath)) {
-            Storage::disk('public')->delete($qrPath);
-        }
-        Storage::disk('public')->put(
-            $qrPath,
-            QrCode::format('svg')->size(300)->generate($url)
-        );
-
-        // Generate Barcode (EAN13 valid → 13 digit)
-        $check = $this->ean13_check_digit($barcode12);
-        $barcodeFull = $barcode12 . $check;
-        $d = new DNS1D();
-        $barcode = $d->getBarcodeSVG($barcodeFull, 'EAN13', 3, 50);
-        $barcodePath = 'barcodes/' . $product->id . '.svg';
-
-        if (Storage::disk('public')->exists($barcodePath)) {
-            Storage::disk('public')->delete($barcodePath);
-        }
-        Storage::disk('public')->put($barcodePath, $barcode);
 
         $product->update([
-            'qr_code' => $qrPath,
-            'barcode' => $barcodePath,
+            'name'        => $data['name'],
+            'slug'        => Str::slug($data['name']),
+            'description' => $data['description'] ?? null,
+            'price'       => $data['price'],
+            'stock'       => $data['stock'] ?? 0,
+            'category_id' => $data['category_id'] ?? null,
         ]);
+
+        $this->generateCodes($product, true);
 
         return redirect()->route('product.index')->with('success', 'Produk berhasil diperbarui!');
     }
-
-
 
     public function destroy($id)
     {
@@ -255,13 +197,13 @@ class ProductController extends Controller
     {
         $request->validate([
             'photos' => 'required|array',
-            'photos.*' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'photos.*' => 'image|mimes:jpeg,png,jpg,gif,svg|max:5120',
         ], [
             'photos.required' => 'Gambar wajib diisi.',
             'photos.array' => 'Gambar harus berupa array.',
             'photos.*.image' => 'Setiap file harus berupa gambar.',
             'photos.*.mimes' => 'Gambar harus berformat jpeg, png, jpg, gif, atau svg.',
-            'photos.*.max' => 'Ukuran gambar maksimal 2MB.',
+            'photos.*.max' => 'Ukuran gambar maksimal 5MB.',
         ]);
 
         $product = Product::with('images')->findOrFail($id);
@@ -285,5 +227,34 @@ class ProductController extends Controller
         $image->delete();
 
         return redirect()->back()->with('success', 'Gambar berhasil dihapus!');
+    }
+
+    private function generateCodes(Product $product, $update = false)
+    {
+        $barcode12 = str_pad($product->id, 12, '0', STR_PAD_LEFT);
+        $check = $this->ean13_check_digit($barcode12);
+        $barcodeFull = $barcode12 . $check;
+
+        // QR Code
+        $qrPath = "qrcodes/{$product->id}.svg";
+        $url = route('product.detail', $product->slug);
+        if ($update && Storage::disk('public')->exists($qrPath)) {
+            Storage::disk('public')->delete($qrPath);
+        }
+        Storage::disk('public')->put($qrPath, QrCode::format('svg')->size(300)->generate($url));
+
+        // Barcode
+        $d = new DNS1D();
+        $barcodePath = "barcodes/{$product->id}.svg";
+        if ($update && Storage::disk('public')->exists($barcodePath)) {
+            Storage::disk('public')->delete($barcodePath);
+        }
+        Storage::disk('public')->put($barcodePath, $d->getBarcodeSVG($barcodeFull, 'EAN13', 3, 50));
+
+        $product->update([
+            'barcode_number' => $barcodeFull,
+            'qr_code'        => $qrPath,
+            'barcode'        => $barcodePath,
+        ]);
     }
 }

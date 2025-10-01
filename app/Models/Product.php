@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
-    protected $fillable = ['name', 'slug', 'stock', 'weight', 'ingredients', 'taste', 'product_origin', 'description', 'price', 'image', 'category_id', 'qr_code', 'sku', 'barcode', 'barcode_number'];
+    protected $fillable = ['name', 'slug', 'stock', 'weight', 'ingredients', 'taste', 'product_origin', 'description', 'price', 'category_id', 'qr_code', 'sku', 'barcode', 'barcode_number'];
 
     public function category()
     {
@@ -18,8 +18,8 @@ class Product extends Model
         return $this->hasMany(ProductImage::class);
     }
 
-    public function mainImage()
+    public function order()
     {
-        return $this->hasOne(ProductImage::class)->where('is_main', true);
+        return $this->hasMany(Order::class);
     }
 }

@@ -2,8 +2,9 @@
     <div class="row mb-3">
         <div class="col-12">
             @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle me-1"></i> Terdapat beberapa kesalahan:
+                    <ul class="mb-0 mt-2">
                         @foreach ($errors->getMessages() as $key => $messages)
                             @foreach ($messages as $message)
                                 <li>
@@ -23,6 +24,7 @@
                             @endforeach
                         @endforeach
                     </ul>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
             <form action="{{ route('category.store') }}" method="POST" enctype="multipart/form-data">

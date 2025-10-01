@@ -8,17 +8,28 @@
         <div class="mb-4">
             <!-- Gambar Utama -->
             <div class="main-image mb-3">
-                <img id="mainImage" src="{{ asset('storage/' . $product->images->first()->path) }}"
-                    alt="{{ $product->name }}" class="w-full h-full object-cover">
+                @if ($product->images->count() == 0)
+                    <img id="mainImage" src="{{ asset('images/no-image.png') }}" alt="{{ $product->name }}"
+                        class="w-full h-full object-cover">
+                @else
+                    <img id="mainImage" src="{{ asset('storage/' . $product->images->first()->path) }}"
+                        alt="{{ $product->name }}" class="w-full h-full object-cover">
+                @endif
             </div>
 
             <!-- Thumbnail -->
             <div class="thumbnail-image flex px-3 gap-3 justify-start sm:justify-center overflow-x-auto">
-                @foreach ($product->images as $image)
-                    <img src="{{ asset('storage/' . $image->path) }}"
-                        class="thumb w-28 h-24 object-cover rounded-md cursor-pointer border-2 {{ $image->id == $product->images->first()->id ? 'border-[var(--primary-color)]' : 'border-transparent' }}"
-                        alt="{{ $image->name }}">
-                @endforeach
+                @if ($product->images->count() == 0)
+                    <img src="{{ asset('images/no-image.png') }}"
+                        class="thumb w-28 h-24 object-cover rounded-md cursor-pointer border-2 border-transparent"
+                        alt="{{ $product->name }}">
+                @else
+                    @foreach ($product->images as $image)
+                        <img src="{{ asset('storage/' . $image->path) }}"
+                            class="thumb w-28 h-24 object-cover rounded-md cursor-pointer border-2 {{ $image->id == $product->images->first()->id ? 'border-[var(--primary-color)]' : 'border-transparent' }}"
+                            alt="{{ $image->name }}">
+                    @endforeach
+                @endif
             </div>
         </div>
 
@@ -96,8 +107,12 @@
             @forelse ($randomProducts as  $product)
                 <div class="product-card">
                     <div class="product-image">
-                        <img src="{{ asset('storage/' . $product->images->first()->path) }}"
-                            alt="{{ $product->name }}">
+                        @if ($product->images->count() > 0)
+                            <img src="{{ asset('storage/' . $product->images->first()->path) }}"
+                                alt="{{ $product->name }}">
+                        @else
+                            <img src="{{ asset('images/no-image.png') }}" alt="{{ $product->name }}">
+                        @endif
                     </div>
                     <div class="product-info">
                         <h3>{{ $product->name }}</h3>

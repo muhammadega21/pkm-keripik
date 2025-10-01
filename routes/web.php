@@ -5,6 +5,7 @@ use App\Http\Controllers\Dashboard\CategoryController;
 use App\Http\Controllers\Dashboard\HomeController as DashboardHomeController;
 use App\Http\Controllers\Dashboard\OrderController;
 use App\Http\Controllers\Dashboard\ProductController;
+use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\Dashboard\ReportController;
 use App\Http\Controllers\Frontend\CheckoutController;
 use App\Http\Controllers\Frontend\HomeController as FrontendHomeController;
@@ -41,7 +42,7 @@ Route::middleware('auth')->group(function () {
 
 
 // Dashboard
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['admin'])->group(function () {
     Route::prefix('dashboard')->group(function () {
         // Home
         Route::get('/',  [DashboardHomeController::class, 'index'])->name('dashboard');
@@ -85,6 +86,12 @@ Route::middleware(['auth'])->group(function () {
         // Report
         Route::controller(ReportController::class)->group(function () {
             Route::get('/reports', 'index')->name('report.index');
+        });
+
+        // Profile
+        Route::controller(ProfileController::class)->group(function () {
+            Route::get('/profile', 'index')->name('be_profile.index');
+            Route::put('/profile', 'update')->name('be_profile.update');
         });
     });
 });

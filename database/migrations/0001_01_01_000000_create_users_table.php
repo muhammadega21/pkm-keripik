@@ -23,10 +23,25 @@ return new class extends Migration
             $table->string('google_id')->nullable();
             $table->enum('role', ['user', 'admin'])->default('user');
 
-            $table->integer('province_id')->nullable();
-            $table->integer('regency_id')->nullable();
-            $table->integer('district_id')->nullable();
-            $table->integer('village_id')->nullable();
+            $table->foreignId('province_id')
+                ->nullable()
+                ->constrained('provinces')
+                ->nullOnDelete();
+
+            $table->foreignId('regency_id')
+                ->nullable()
+                ->constrained('regencies')
+                ->nullOnDelete();
+
+            $table->foreignId('district_id')
+                ->nullable()
+                ->constrained('districts')
+                ->nullOnDelete();
+
+            $table->foreignId('village_id')
+                ->nullable()
+                ->constrained('villages')
+                ->nullOnDelete();
             $table->string('detail_address')->nullable();
             $table->string('notes')->nullable();
             $table->string('zip_code', 10)->nullable();

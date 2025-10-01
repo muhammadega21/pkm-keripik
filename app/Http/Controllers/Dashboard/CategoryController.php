@@ -99,7 +99,7 @@ class CategoryController extends Controller
 
     public function destroy($id)
     {
-        $category = Category::findOrFail($id);
+        $category = Category::with('products')->findOrFail($id);
         if ($category->image) {
             Storage::disk('public')->delete($category->image);
         }

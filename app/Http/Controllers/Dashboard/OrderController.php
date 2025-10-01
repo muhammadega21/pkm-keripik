@@ -17,7 +17,7 @@ class OrderController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $data = Order::with('items', 'user')->latest();
+            $data = Order::with(['items.product', 'user'])->latest();
 
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -274,11 +274,18 @@ class OrderController extends Controller
 
     public function destroy($id)
     {
-        $order = Order::findOrFail($id);
+        $order = Order::with('items.product')->findOrFail($id);
         if ($order->payment_proof) {
             Storage::disk('public')->delete($order->payment_proof);
         }
+        foreach ($order->items as $item) {
+            if ($item->product) {
+                $item->product->increment('stock', $item->quantity);
+            }
+        }
+        $order->items()->delete();
         $order->delete();
+
         return redirect()->route('order.index')->with('success', 'Pesanan berhasil dihapus!');
     }
 

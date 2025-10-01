@@ -17,9 +17,9 @@ return new class extends Migration
             $table->foreignIdFor(User::class)->nullable()->constrained()->cascadeOnDelete();
             $table->string('customer_name');
             $table->string('customer_phone');
-            $table->string('code');
+            $table->string('code')->unique();
             $table->decimal('total_price', 12, 2);
-            $table->string('status')->default('pending'); // pending, paid, shipped, delivered, completed, cancelled, expired
+            $table->enum('status', ['pending', 'shipped', 'completed', 'cancelled', 'expired'])->default('pending');
             $table->enum('order_type', ['online', 'ditempat'])->default('ditempat');
             $table->string('payment_method')->nullable(); // midtrans, cod, bank_transfer, qris, dll
             $table->string('shipping_address')->nullable();

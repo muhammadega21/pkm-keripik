@@ -13,7 +13,7 @@ class ReportController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = Order::with('user', 'items')->latest();
+            $query = Order::with(['user', 'items.product'])->latest();
 
             // Filter tanggal
             if ($request->start_date && $request->end_date) {
@@ -31,14 +31,14 @@ class ReportController extends Controller
             return DataTables::of($query)
                 ->addIndexColumn()
                 ->addColumn('customer', function ($row) {
-                    return $row->customer->name ?? '-';
+                    return $row->user->name ?? '-';
                 })
                 ->addColumn('shipping_address', function ($row) {
                     return $row->shipping_address ?? '-';
                 })
                 ->addColumn('products', function ($row) {
                     return $row->items->map(function ($item) {
-                        return $item->product->name . ' (x' . $item->quantity . ')';
+                        return ($item->product->name ?? 'Produk terhapus') . ' (x' . $item->quantity . ')';
                     })->implode('<br>');
                 })
                 ->addColumn('payment_proof', function ($row) {
@@ -54,7 +54,7 @@ class ReportController extends Controller
                 ->addColumn('created_at', function ($row) {
                     return Carbon::parse($row->created_at)->format('d M Y, H:i');
                 })
-                ->rawColumns(['products', 'payment_proof', 'customer', 'shipping_address', 'total_price', 'created_at'])
+                ->rawColumns(['products', 'payment_proof'])
                 ->make(true);
         }
 

@@ -68,17 +68,14 @@ class HomeController extends Controller
             ]);
         }
 
-        if ($cart->items->where('product_id', $product->id)->first()) {
-            CartItem::where('product_id', $product->id)->update(
-                [
-                    'quantity' => $cart->items->where('product_id', $product->id)->first()->quantity + 1
-                ]
-            );
+        $cartItem = $cart->items()->where('product_id', $product->id)->first();
+        if ($cartItem) {
+            $cartItem->increment('quantity');
         } else {
-            CartItem::create([
-                'cart_id' => $cart->id,
+            $cart->items()->create([
                 'product_id' => $product->id,
-                'price' => $product->price
+                'price' => $product->price,
+                'quantity' => 1,
             ]);
         }
 
@@ -87,36 +84,43 @@ class HomeController extends Controller
 
     public function updateCartMinus($id)
     {
-        $cartItem = CartItem::findOrFail($id);
-        $cartItem->update([
-            'quantity' => $cartItem->quantity - 1
-        ]);
+        $cartItem = Auth::user()->cart->items()->findOrFail($id);
+
+        if ($cartItem->quantity > 1) {
+            $cartItem->decrement('quantity');
+        } else {
+            $cartItem->delete(); // otomatis hapus kalau quantity habis
+        }
         return back();
     }
 
     public function updateCartPlus($id)
     {
-        $cartItem = CartItem::findOrFail($id);
-        $cartItem->update([
-            'quantity' => $cartItem->quantity + 1
-        ]);
+        $cartItem = Auth::user()->cart->items()->findOrFail($id);
+        if ($cartItem->product->stock > $cartItem->quantity) {
+            $cartItem->increment('quantity');
+        } else {
+            return back()->with('error', 'Stok tidak mencukupi');
+        }
         return back();
     }
 
     public function destroyCart($id)
     {
-        $cartItem = CartItem::findOrFail($id);
+        $cartItem = Auth::user()->cart->items()->findOrFail($id);
+
         $cart = $cartItem->cart;
-        if ($cart->items->count() == 1) {
+        $cartItem->delete();
+
+        if ($cart->items()->count() === 0) {
             $cart->delete();
         }
-        $cartItem->delete();
         return back()->with('success', 'Produk berhasil dihapus dari keranjang');
     }
 
     public function order()
     {
-        $orders = Order::where('user_id', Auth::user()->id)->get();
+        $orders = Auth::user()->orders()->with('items.product')->latest()->get();
         return view('pages.frontend.order', [
             'title' => 'Pesanan',
             'orders' => $orders
